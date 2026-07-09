@@ -52,10 +52,10 @@ public class Employee {
 
     @Override
     public String toString() {
-        return "id=" + id + " " + fio + "; Отдел " + department + "; З/п: " + salary;
+        return "["+id+"]" + "\t" + fio + "; \t Отдел " + department + "; \t з/п: " + salary;
     }
 
     public  void printShortInfo() {
-        System.out.println(fio + "; З/п: " + salary);
+        System.out.print(fio + "; \t з/п: " + salary);
     }
 }

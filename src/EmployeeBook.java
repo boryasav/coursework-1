@@ -1,115 +1,123 @@
 public class EmployeeBook {
 
-    public Employee[] book = new Employee[10];
+    private static final int BOOK_SIZE = 10;
 
-    public void printEmployeeBookInfo() {
+    public Employee[] book = new Employee[BOOK_SIZE];
 
-        for (Employee e : book) {
-            if (e != null) {
-                System.out.println(e.toString());
+    public void printEmployeeBook() {
+        System.out.println("\nСписок сотрудников:");
+
+        for (Employee employee : book) {
+            if (employee != null) {
+                System.out.println(employee);
             }
         }
+        System.out.println();
     }
 
-    public double averageSalary() {
-        int sumSalary = 0;
+    public double calculateAverageSalary() {
+        double sum = 0;
         int count = 0;
 
-        for (Employee e : book) {
-            if (e == null) break;
+        for (Employee employee : book) {
+            if (employee == null) break;
 
-            sumSalary += e.getSalary();
+            sum += employee.getSalary();
             count++;
         }
 
-        return (double) sumSalary / count;
+        return sum / count;
     }
 
-    public void printTax(String typeTax) {
+    public void printTaxes(String typeTax) {
+        System.out.println("\nРасчёт налогов по типу " + typeTax);
 
-        switch (typeTax) {
-            case "PROPORTIONAL":
-                for (Employee e : book) {
-                    if (e == null) continue;
+        double tax;
+        for (Employee employee : book) {
+            int salary = employee.getSalary();
 
-                    e.printShortInfo();
-                    System.out.println("налог = " + (e.getSalary() * 0.13));
-                }
-                break;
-
-            case "PROGRESSIVE":
-                double tax;
-                for (Employee e : book) {
-                    if (e == null) continue;
-
-                    int salary = e.getSalary();
-
+            switch (typeTax.toUpperCase()) {
+                case "PROPORTIONAL":
+                    tax = salary * 0.13;
+                    break;
+                case "PROGRESSIVE":
                     if (salary < 150) {
                         tax = salary * 0.13;
                     } else if (salary < 350) {
                         tax = salary * 0.17;
-                    } else tax = salary * 0.21;
+                    } else
+                        tax = salary * 0.21;
+                    break;
+                default:
+                    System.out.println("Указан некорректный тип расчёта налогов\n");
+                    return;
+            }
 
-                    e.printShortInfo();
-                    System.out.println("налог = " + tax);
-                }
-                break;
-
-            default:
-                System.out.println("Указан некорректный тип расчёта налогов");
+            employee.printShortInfo();
+            System.out.println("; \t налог = " + tax);
         }
+        System.out.println();
     }
 
-    public void indexationSalariesOfDepartment(int department, int indexingPercentage) {
+    public void indexationSalariesOfDepartment(int department, int indexingPercent) {
         for (Employee employee : book) {
             if (employee == null || employee.getDepartment() != department) continue;
 
-            double index = employee.getSalary() * (double) indexingPercentage / 100;
-            int newSalary = employee.getSalary() + (int) index;
-            employee.setSalary(newSalary);
+            int salary = employee.getSalary();
+            employee.setSalary((int) (salary * (1 + indexingPercent / 100f)));
         }
     }
 
     public void printFirstEmployeeWithGreaterSalaryOfDepartment(int department, int comparisonSalary) {
-        for (int i = 0; i < 10; i++) {
-            if (book[i] == null || book[i].getDepartment() != department) continue;
+        System.out.println("Первый сотрудник отдела " + department + " с зарплатой больше " + comparisonSalary + ":");
 
-            if (book[i].getSalary() > comparisonSalary) {
-                System.out.print("[" + i + "] ");
-                book[i].printShortInfo();
-                break;
+        for (int i = 0; i < book.length; i++) {
+            Employee employee = book[i];
+            if (employee == null || employee.getDepartment() != department) continue;
+
+            if (employee.getSalary() > comparisonSalary) {
+                System.out.print("Найден сотрудник в книге на позиции " + i + ": ");
+                employee.printShortInfo();
+                System.out.println("\n");
+                return;
             }
         }
+        System.out.println("Сотрудник с указанными критериями не найден.\n");
     }
 
-    public void printFirstEmployeeNumberWithSalaryLessWage(int wage, int employeeNumber) {
+    public void printEmployeesWithLowerSalary(int wage, int employeeNumber) {
+        System.out.println("Первые " + employeeNumber + " сотрудника(-ов) с зарплатой меньше " + wage + ":");
+
         int i = 0, count = 0;
 
-        while (i < 10) {
-            if (book[i] == null) {
-                i++;
-                continue;
-            }
+        while (i < book.length && count < employeeNumber) {
+            Employee employee = book[i];
 
-            if (book[i].getSalary() < wage) {
-                book[i].printShortInfo();
+            if (employee != null && employee.getSalary() < wage) {
                 count++;
+                System.out.print(count + ") ");
+                employee.printShortInfo();
+                System.out.println();
             }
-
-            if (count == employeeNumber) break;
-
+            if (count == employeeNumber) {
+                System.out.println("\n");
+                break;
+            }
             i++;
         }
+        if (count == 0) System.out.println("Сотрудники с указанными критериями не найдены.\n");
+        else if (count < employeeNumber) System.out.println("Сотрудников с указанными критериями больше не найдено.\n");
     }
 
-    public boolean findEmployeeBySalary(Employee otherEmployee) {
+    public boolean containsEmployeeBySalary(Employee otherEmployee) {
         for (Employee employee : book) {
-            if (employee.equals(otherEmployee)) return true;
+            if (employee != null && employee.equals(otherEmployee))
+                return true;
         }
         return false;
     }
 
-    public boolean addToBook(Employee newEmployee) {
+    public boolean addEmployee(Employee newEmployee) {
         for (int i = 0; i < book.length; i++) {
             if (book[i] == null) {
                 book[i] = newEmployee;
@@ -119,12 +127,12 @@ public class EmployeeBook {
         return false;
     }
 
-    public Employee findEmployeeByID(int id) {
-        for (Employee e : book) {
-            if (e == null) continue;
+    public Employee getEmployeeByID(int id) {
+        for (Employee employee : book) {
+            if (employee == null) continue;
 
-            if (e.getId() == id) {
-                return e;
+            if (employee.getId() == id) {
+                return employee;
             }
         }
         return null;
